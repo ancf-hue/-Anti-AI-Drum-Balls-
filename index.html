@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Анти ИИ Шары</title>
+    <link rel="icon" type="image/x-icon" href="favicon.ico">
+    <style>
+        /* === БАЗОВЫЕ СТИЛИ === */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: #000;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+            transition: background 0.3s ease;
+        }
+
+        body.light-theme {
+            background: #f5f5f5;
+        }
+
+        .screen {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            max-width: 450px;
+            max-height: 800px;
+            aspect-ratio: 9 / 16;
+            background: #000;
+            overflow: hidden;
+            margin: auto;
+            transition: background 0.3s ease;
+        }
+
+        body.light-theme .screen {
+            background: #f5f5f5;
+        }
+
+        .page {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: none;
+            background: #000;
+            overflow-y: auto;
+            transition: background 0.3s ease;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+        .page::-webkit-scrollbar {
+            display: none;
+            width: 0;
+            background: transparent;
+        }
+
+        body.light-theme .page {
+            background: #f5f5f5;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        /* === ЛОГОТИП С НАЗВАНИЕМ "Анти ИИ Шары" === */
+        .logo-bar {
+            position: absolute;
+            top: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 50;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(12px);
+            padding: 8px 20px;
+            border-radius: 60px;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            pointer-events: none;
+            transition: background 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.1);
+        }
+        body.light-theme .logo-bar {
+            background: rgba(255, 255, 255, 0.7);
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1), inset 0 1px 0 rgba(255,255,255,0.8);
+        }
+        .logo-icon {
+            width: 24px;
+            height: 24px;
+            background-image: url('favicon.ico');
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+        }
+        .logo-text { 
+            font-weight: 700; 
+            font-size: 15px; 
+            color: #fff; 
+            letter-spacing: 0.5px;
+            background: linear-gradient(135deg, #fff, #27ae60);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        body.light-theme .logo-text {
+            background: linear-gradient(135deg, #000, #1e8e50);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        /* === КНОПКА НАЗАД 3D СТЕКЛЯННАЯ === */
+        .back-btn {
+            position: sticky;
+            top: 16px;
+            left: 16px;
+            z-index: 60;
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: #fff;
+            font-size: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 16px 0 0 16px;
+            transition: all 0.1s ease;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.15);
+        }
+        body.light-theme .back-btn {
+            background: rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(0, 0, 0, 0.2);
+            color: #000;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1), inset 0 1px 0 rgba(255,255,255,0.5);
+        }
+        .back-btn:active { transform: scale(0.95); }
+
+        /* ========= СТРАНИЦА 1: ЗАСТАВКА ========= */
+        .layers {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+        .layers img, .layers video {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        
+        /* 3D СТЕКЛЯННАЯ КНОПКА ЗВУКА */
+        .sound-btn {
+            position: absolute;
+            top: 18px;
+            left: 18px;
+            z-index: 30;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(16px);
+            border-radius: 60px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 12px 26px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: bold;
+            font-size: 1.4rem;
+            color: white;
+            transition: all 0.1s ease;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.2);
+        }
+        .sound-btn:active { transform: scale(0.96); }
+        .sound-btn .ico { font-size: 1.9rem; }
+        .sound-btn .txt { font-size: 1.25rem; }
+        @media (max-width: 480px) {
+            .sound-btn { padding: 8px 20px; }
+            .sound-btn .ico { font-size: 1.6rem; }
+            .sound-btn .txt { font-size: 1.1rem; }
+        }
+
+        /* ========= СТРАНИЦА 2: ПРОЕКТЫ + ПОДДЕРЖКА ========= */
+        .proj-list {
+            padding: 20px 16px 80px;
+            height: 100%;
+            overflow-y: auto;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+        .proj-list::-webkit-scrollbar {
+            display: none;
+            width: 0;
+            background: transparent;
+        }
+        
+        /* 3D СТЕКЛЯННЫЙ БЛОК ПОДДЕРЖКИ */
+        .support-block {
+            background: rgba(26, 26, 46, 0.4);
+            backdrop-filter: blur(12px);
+            border-radius: 28px;
+            padding: 20px;
+            margin-bottom: 25px;
+            border: 1px solid rgba(39, 174, 96, 0.4);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.1);
+        }
+        body.light-theme .support-block {
+            background: rgba(255, 255, 255, 0.5);
+            border: 1px solid rgba(39, 174, 96, 0.5);
+        }
+        .support-block h3 {
+            color: #f1c40f;
+            font-size: 1.3rem;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+        .free-badge {
+            text-align: center;
+            color: #27ae60;
+            font-weight: bold;
+            margin-bottom: 12px;
+        }
+        .support-text {
+            color: #ccc;
+            font-size: 0.9rem;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        body.light-theme .support-text { color: #555; }
+        
+        /* 3D СТЕКЛЯННАЯ СТРОКА ТЕЛЕФОНА */
+        .phone-row {
+            background: rgba(10, 10, 10, 0.5);
+            backdrop-filter: blur(8px);
+            padding: 14px;
+            border-radius: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin: 15px 0;
+            border: 1px solid #27ae60;
+        }
+        body.light-theme .phone-row {
+            background: rgba(240, 240, 240, 0.7);
+        }
+        .phone-row span {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #27ae60;
+        }
+        
+        /* 3D СТЕКЛЯННАЯ КНОПКА КОПИРОВАТЬ */
+        .copy-phone-btn {
+            background: rgba(39, 174, 96, 0.3);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(39, 174, 96, 0.6);
+            padding: 8px 20px;
+            border-radius: 40px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.1s ease;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.1);
+        }
+        body.light-theme .copy-phone-btn {
+            color: #1e8e50;
+        }
+        .copy-phone-btn:active { transform: scale(0.95); }
+        
+        .support-note { font-size: 0.75rem; color: #888; text-align: center; margin-top: 12px; }
+        .support-thanks { text-align: center; color: #27ae60; margin-top: 12px; font-weight: bold; }
+        .other-projects-title { color: #fff; font-size: 1.2rem; margin: 20px 0 15px 0; border-left: 4px solid #27ae60; padding-left: 12px; }
+        body.light-theme .other-projects-title { color: #000; }
+        
+        /* 3D СТЕКЛЯННЫЕ КАРТОЧКИ ПРОЕКТОВ */
+        .proj-item {
+            padding: 14px;
+            background: rgba(17, 17, 17, 0.6);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(39, 174, 96, 0.3);
+            border-radius: 16px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            color: #fff;
+            font-weight: 600;
+            transition: all 0.1s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.05);
+            position: relative;
+            overflow: hidden;
+        }
+        .proj-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+            transition: left 0.4s ease;
+        }
+        .proj-item:hover::before { left: 100%; }
+        body.light-theme .proj-item {
+            background: rgba(255, 255, 255, 0.7);
+            border: 1px solid #27ae60;
+            color: #000;
+        }
+        .proj-item:active {
+            background: #27ae60;
+            color: #000;
+            transform: scale(0.98);
+        }
+        
+        /* 3D СТЕКЛЯННАЯ КНОПКА ОТКРЫТЬ */
+        .btn-metronom {
+            width: 100%;
+            padding: 14px;
+            background: rgba(39, 174, 96, 0.25);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(39, 174, 96, 0.6);
+            border-radius: 60px;
+            font-size: 1rem;
+            font-weight: bold;
+            color: #27ae60;
+            cursor: pointer;
+            margin-top: 30px;
+            transition: all 0.1s ease;
+            text-shadow: 0 0 5px rgba(39,174,96,0.3);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.15);
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-metronom::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.25), transparent);
+            transition: left 0.5s ease;
+        }
+        .btn-metronom:hover::before { left: 100%; }
+        .btn-metronom:active { transform: scale(0.97); }
+        body.light-theme .btn-metronom {
+            background: rgba(39, 174, 96, 0.15);
+            color: #1e8e50;
+        }
+
+        /* ========= СТРАНИЦА 3: ТРЕНАЖЁР 20 РИТМОВ ========= */
+        .app-container {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            background: radial-gradient(circle at 20% 10%, #101018, #050508);
+            overflow-y: auto;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+        .app-container::-webkit-scrollbar {
+            display: none;
+        }
+        
+        /* 3D СТЕКЛЯННЫЙ ХЕДЕР */
+        .new-header {
+            width: 100%;
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            background: rgba(20, 20, 28, 0.6);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(39, 174, 96, 0.3);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        
+        /* 3D СТЕКЛЯННАЯ КНОПКА ЯЗЫКА */
+        .new-lang-btn {
+            background: rgba(30, 30, 42, 0.5);
+            backdrop-filter: blur(12px);
+            padding: 5px 12px;
+            border-radius: 40px;
+            font-size: 0.7rem;
+            cursor: pointer;
+            border: 1px solid rgba(39, 174, 96, 0.5);
+            color: #27ae60;
+            transition: all 0.1s ease;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.1);
+        }
+        body.light-theme .new-lang-btn {
+            background: rgba(224, 224, 224, 0.5);
+        }
+        .new-lang-btn:active { transform: scale(0.95); }
+        
+        /* 3D СТЕКЛЯННЫЕ КАРТОЧКИ СТАТИСТИКИ */
+        .new-stats {
+            display: flex;
+            gap: 14px;
+            padding: 16px 20px;
+        }
+        .new-card {
+            background: rgba(20, 20, 28, 0.5);
+            backdrop-filter: blur(12px);
+            flex: 1;
+            padding: 12px;
+            border-radius: 24px;
+            text-align: center;
+            border-bottom: 3px solid #27ae60;
+            border: 1px solid rgba(255,255,255,0.08);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.05);
+        }
+        body.light-theme .new-card {
+            background: rgba(255, 255, 255, 0.5);
+        }
+        .new-card span:first-child {
+            font-size: 0.7rem;
+            color: #a0a0b0;
+            display: block;
+        }
+        .new-val {
+            display: block;
+            font-size: 1.7rem;
+            font-weight: 800;
+            color: #27ae60;
+        }
+        
+        .beat-indicator {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 15px 0;
+            flex-wrap: wrap;
+            padding: 0 10px;
+        }
+        .dot {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #2a2a2a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: bold;
+            color: #888;
+            transition: all 0.08s ease;
+        }
+        .dot.active {
+            background: #27ae60;
+            transform: scale(1.15);
+            box-shadow: 0 0 15px #27ae60;
+            color: white;
+        }
+        
+        /* 3D СТЕКЛЯННЫЙ БАРАБАН */
+        .drum {
+            width: 220px;
+            height: 220px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 35%, rgba(74,74,74,0.8), rgba(17,17,17,0.9));
+            backdrop-filter: blur(4px);
+            border: 8px solid rgba(42,42,42,0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 20px auto;
+            cursor: pointer;
+            transition: transform 0.04s, border-color 0.1s;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.5), inset 0 2px 5px rgba(255,255,255,0.15);
+        }
+        body.light-theme .drum {
+            background: radial-gradient(circle at 35% 35%, rgba(200,200,200,0.8), rgba(150,150,150,0.9));
+        }
+        .drum.active {
+            transform: scale(0.94);
+            border-color: #27ae60;
+            box-shadow: 0 0 30px #27ae60;
+        }
+        .drum-text {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: white;
+            text-shadow: 0 2px 5px rgba(0,0,0,0.5);
+        }
+        
+        /* 3D СТЕКЛЯННАЯ ПАНЕЛЬ УПРАВЛЕНИЯ */
+        .new-controls {
+            width: 100%;
+            max-width: 400px;
+            padding: 20px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        select {
+            width: 100%;
+            padding: 14px;
+            background: rgba(30, 30, 30, 0.7);
+            backdrop-filter: blur(8px);
+            color: #e0e0e0;
+            border: 1px solid rgba(42, 42, 42, 0.5);
+            border-radius: 60px;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+        body.light-theme select {
+            background: rgba(255, 255, 255, 0.7);
+            color: #000;
+        }
+        
+        /* 3D СТЕКЛЯННАЯ КНОПКА ПРОИГРАТЬ РИТМ */
+        .btn-play {
+            width: 100%;
+            padding: 14px;
+            background: rgba(39, 174, 96, 0.25);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(39, 174, 96, 0.6);
+            border-radius: 60px;
+            font-size: 1rem;
+            font-weight: bold;
+            color: #27ae60;
+            cursor: pointer;
+            transition: all 0.1s ease;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.15);
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-play::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.25), transparent);
+            transition: left 0.5s ease;
+        }
+        .btn-play:hover::before { left: 100%; }
+        .btn-play:active { transform: scale(0.97); }
+        body.light-theme .btn-play {
+            background: rgba(39, 174, 96, 0.15);
+            color: #1e8e50;
+        }
+        
+        .msg-area {
+            height: 30px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            text-align: center;
+            margin: 5px 0;
+        }
+        .perfect { color: #f1c40f; text-shadow: 0 0 5px #f1c40f; }
+        .good { color: #2ecc71; }
+        .hit { color: #3498db; }
+        .miss { color: #e74c3c; }
+        
+        .new-footer {
+            font-size: 0.55rem;
+            text-align: center;
+            color: #666;
+            padding: 16px;
+        }
+        
+        @media (max-height: 700px) {
+            .drum { width: 170px; height: 170px; }
+            .dot { width: 30px; height: 30px; font-size: 0.7rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="screen">
+    <div class="logo-bar" id="logo" style="display: none;">
+        <div class="logo-icon"></div>
+        <span class="logo-text">Анти ИИ Шары</span>
+    </div>
+
+    <!-- СТРАНИЦА 1: ЗАСТАВКА -->
+    <div id="p1" class="page active">
+        <div class="layers">
+            <img id="photo" src="frame.jpg" style="z-index:2">
+            <video id="video" src="cube.mp4" muted playsinline preload="auto" style="z-index:1"></video>
+        </div>
+        <button id="soundBtn" class="sound-btn"><span class="ico">🔇</span><span class="txt">Вкл звук</span></button>
+    </div>
+
+    <!-- СТРАНИЦА 2: ПРОЕКТЫ + ПОДДЕРЖКА -->
+    <div id="p2" class="page">
+        <button class="back-btn" onclick="goToPage('p1')">←</button>
+        <div class="proj-list">
+            <div class="support-block">
+                <h3>🤝 ПОДДЕРЖАТЬ ПРОЕКТ</h3>
+                <div class="free-badge">💙 Приложение бесплатное. Было и останется.</div>
+                <div class="support-text">Если проект помог вам или вашим близким — можете поддержать разработку добровольным переводом.</div>
+                <div class="phone-row">
+                    <span>📱 8-920-227-56-76</span>
+                    <button class="copy-phone-btn" onclick="copyPhoneNumber(event)">📋 Копировать</button>
+                </div>
+                <div class="support-note">✅ Деньги придут мгновенно. Без комиссии. Безопасно.</div>
+                <div class="support-thanks">❤️ Спасибо за поддержку!</div>
+            </div>
+            <div class="other-projects-title">🌟 ДРУГИЕ НАШИ ПРОЕКТЫ</div>
+            <div class="proj-item" onclick="openLink('https://anti-ai-shield.vercel.app/')">🛡️ Анти-ИИ Щит</div>
+            <div class="proj-item" onclick="openLink('https://anti-bullying-app-one.vercel.app/')">🏫 Защита от буллинга</div>
+            <div class="proj-item" onclick="openLink('https://anti-ai-animals.vercel.app/')">🐾 Животные поют</div>
+            <div class="proj-item" onclick="openLink('https://anti-ai-stress.vercel.app/')">🧘 Анти-ИИ Стресс</div>
+            <div class="proj-item" onclick="openLink('https://anti-ai-cosmos.vercel.app/')">✨ Анти ИИ Космос</div>
+            <div class="proj-item" onclick="openLink('https://anti-ai-auto.vercel.app/')">🚗 Анти ИИ Автомобиль</div>
+            <div class="proj-item" onclick="openLink('https://anti-ai-level.vercel.app/')">📐 Анти ИИ Уровень</div>
+            <div class="proj-item" onclick="openLink('https://anti-ai-barcode.vercel.app/')">📱 Анти ИИ Штрих-код</div>
+            <div class="proj-item" onclick="openLink('https://anti-ai-passwords.vercel.app/')">🔐 Анти ИИ Пароли</div>
+            <div class="proj-item" onclick="openLink('https://anti-ai-memory.vercel.app/')">🧠 Анти ИИ Память</div>
+            <div class="proj-item" onclick="openLink('https://rutube.ru/channel/24404224/')">✨ ВолшебствО</div>
+            <button class="btn-metronom" onclick="goToPage('p3')">🎵 ОТКРЫТЬ ТРЕНАЖЁР</button>
+        </div>
+    </div>
+
+    <!-- СТРАНИЦА 3: ТРЕНАЖЁР 20 РИТМОВ -->
+    <div id="p3" class="page">
+        <button class="back-btn" onclick="goToPage('p2')">←</button>
+        <div class="app-container">
+            <div class="new-header">
+                <div style="width: 70px;"></div>
+                <div id="lang-btn" class="new-lang-btn">RU/EN</div>
+            </div>
+
+            <div class="new-stats">
+                <div class="new-card">
+                    <span id="lbl-acc">Точность</span>
+                    <span id="accuracy" class="new-val">0%</span>
+                </div>
+                <div class="new-card">
+                    <span id="lbl-result">Результат</span>
+                    <span id="result-text" class="new-val">---</span>
+                </div>
+            </div>
+
+            <div id="beat-indicator" class="beat-indicator"></div>
+
+            <div id="drum" class="drum">
+                <span class="drum-text" id="lbl-tap">ТАП</span>
+            </div>
+            <div id="msg" class="msg-area"></div>
+
+            <div class="new-controls">
+                <select id="rhythm-select"></select>
+                <button id="play-btn" class="btn-play">🎵 ПРОИГРАТЬ РИТМ</button>
+            </div>
+            <div class="new-footer">⚡ Жми по кругу | Пробел | Повторяй ритм</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ==================== НАВИГАЦИЯ ====================
+    function goToPage(id) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        const logo = document.getElementById('logo');
+        if (id === 'p1') logo.style.display = 'none';
+        else logo.style.display = 'flex';
+    }
+
+    function openLink(url) {
+        window.open(url, '_blank');
+    }
+
+    function copyPhoneNumber(event) {
+        const phone = "8-920-227-56-76";
+        navigator.clipboard.writeText(phone).then(() => {
+            const btn = event.target;
+            const originalText = btn.innerText;
+            btn.innerText = "✅ Скопировано!";
+            setTimeout(() => btn.innerText = originalText, 1500);
+        });
+    }
+
+    // ==================== СТРАНИЦА 1: ЗАСТАВКА ====================
+    (function initSplash() {
+        const photo = document.getElementById('photo');
+        const video = document.getElementById('video');
+        const btn = document.getElementById('soundBtn');
+        const ico = btn.querySelector('.ico');
+        const txt = btn.querySelector('.txt');
+        let soundOn = false;
+        let videoStarted = false;
+        let transitionDone = false;
+        
+        video.muted = true;
+        
+        function updateBtn() {
+            if (soundOn) {
+                ico.innerText = '🔊';
+                txt.innerText = 'Звук вкл';
+            } else {
+                ico.innerText = '🔇';
+                txt.innerText = 'Вкл звук';
+            }
+        }
+        
+        btn.onclick = () => {
+            if (soundOn) {
+                video.muted = true;
+                soundOn = false;
+            } else {
+                video.muted = false;
+                soundOn = true;
+                if (videoStarted && video.paused) video.play().catch(e => console.log);
+            }
+            updateBtn();
+        };
+        
+        function goToProjects() {
+            if (transitionDone) return;
+            transitionDone = true;
+            goToPage('p2');
+        }
+        
+        function switchToVideoAndNext() {
+            if (videoStarted) return;
+            videoStarted = true;
+            video.style.zIndex = '2';
+            photo.style.zIndex = '1';
+            video.play().catch(e => console.log);
+            
+            // Ждём окончания видео
+            video.onended = goToProjects;
+            
+            // Запасной таймер на случай, если видео слишком короткое или не сработал onended
+            setTimeout(() => {
+                if (!transitionDone) goToProjects();
+            }, 4000);
+        }
+        
+        // Если фото уже загружено
+        if (photo.complete && photo.naturalWidth > 0) {
+            setTimeout(switchToVideoAndNext, 2000);
+        } else {
+            photo.onload = () => setTimeout(switchToVideoAndNext, 2000);
+            // Запасной таймер
+            setTimeout(() => { if (!videoStarted) switchToVideoAndNext(); }, 3000);
+        }
+        
+        updateBtn();
+        
+        // Предзагрузка AudioContext при первом касании
+        document.body.addEventListener('touchstart', () => {
+            if (window.audioCtxGlobal && window.audioCtxGlobal.state === 'suspended') {
+                window.audioCtxGlobal.resume();
+            }
+        }, { once: true });
+    })();
+
+    // ==================== СТРАНИЦА 3: ТРЕНАЖЁР 20 РИТМОВ ====================
+    
+    // ИСПРАВЛЕННЫЕ РИТМЫ (19 и 20 теперь корректные)
+    const rhythms = [
+        { id: 1, name: "Простой 4/4", beats: [1, 2, 3, 4], bpm: 100 },
+        { id: 2, name: "Рок-ритм", beats: [1, 2.5, 3, 4], bpm: 110 },
+        { id: 3, name: "Восьмые", beats: [1, 1.5, 2, 2.5, 3, 3.5, 4], bpm: 90 },
+        { id: 4, name: "Триоль", beats: [1, 1.33, 1.66, 2.5, 2.83, 3.16, 4], bpm: 100 },
+        { id: 5, name: "Пунктирный", beats: [1, 1.75, 2.5, 3.25, 4], bpm: 105 },
+        { id: 6, name: "Синкопа", beats: [1, 2.25, 2.5, 3.75], bpm: 110 },
+        { id: 7, name: "Шаффл", beats: [1, 1.33, 2, 2.33, 3, 3.33, 4], bpm: 95 },
+        { id: 8, name: "Дэнс", beats: [1, 1.5, 2.5, 3, 4], bpm: 120 },
+        { id: 9, name: "Афро", beats: [1, 1.25, 2, 2.75, 3.5, 4], bpm: 105 },
+        { id: 10, name: "Латинский", beats: [1, 1.66, 2.33, 3, 3.66, 4], bpm: 110 },
+        { id: 11, name: "Джазовый", beats: [1, 1.33, 2.66, 3.33, 4], bpm: 115 },
+        { id: 12, name: "Регги", beats: [1, 2.5, 3.5, 4], bpm: 90 },
+        { id: 13, name: "Фанк", beats: [1, 1.75, 2.25, 3.5, 4], bpm: 100 },
+        { id: 14, name: "Хип-хоп", beats: [1, 2, 2.5, 3.5, 4], bpm: 95 },
+        { id: 15, name: "Техно", beats: [1, 1.5, 2, 2.5, 3, 3.5, 4], bpm: 130 },
+        { id: 16, name: "Драм-н-бейс", beats: [1, 1.25, 1.5, 1.75, 2, 2.5, 3, 3.5, 4], bpm: 85 },
+        { id: 17, name: "Вальс 3/4", beats: [1, 2, 3], bpm: 100 },
+        { id: 18, name: "5/4", beats: [1, 2, 3, 4, 5], bpm: 100 },
+        { id: 19, name: "7/8", beats: [1, 1.86, 2.72, 3.58, 4.44, 5.3, 6.16], bpm: 110 },  // Исправлено
+        { id: 20, name: "9/8", beats: [1, 1.33, 1.66, 2.5, 3.33, 4.16, 5, 5.66, 6.33], bpm: 90 }  // Исправлено (9 долей)
+    ];
+
+    const i18nNew = {
+        ru: {
+            acc: "Точность",
+            result: "Результат",
+            tap: "ТАП",
+            play: "🎵 ПРОИГРАТЬ РИТМ",
+            perfect: "🎯 ИДЕАЛЬНО!",
+            hit: "⚡ ПОПАЛ",
+            miss: "😅 МИМО",
+            star: "⭐ ОТЛИЧНО",
+            check: "✔️ ХОРОШО",
+            cross: "❌ МАЛО"
+        },
+        en: {
+            acc: "Accuracy",
+            result: "Result",
+            tap: "TAP",
+            play: "🎵 PLAY RHYTHM",
+            perfect: "🎯 PERFECT!",
+            hit: "⚡ HIT",
+            miss: "😅 MISS",
+            star: "⭐ GREAT",
+            check: "✔️ GOOD",
+            cross: "❌ LOW"
+        }
+    };
+
+    let curLangNew = 'ru';
+    let audioCtx = null;
+    let isPlaying = false;
+    let scheduledTimes = [];
+    let userTimes = [];
+    let currentRhythm = rhythms[0];
+    let playTimeout = null;
+    let activeTimeouts = []; // Для очистки таймеров
+
+    function initAudio() {
+        if (!audioCtx) {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            window.audioCtxGlobal = audioCtx;
+        }
+        return audioCtx;
+    }
+
+    // Оптимизированный звук с переиспользованием GainNode
+    let sharedGain = null;
+    function playMetroSound(time, isUser = false) {
+        if (!audioCtx) return;
+        
+        try {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.frequency.setValueAtTime(isUser ? 200 : 880, time);
+            gain.gain.setValueAtTime(0.12, time);
+            gain.gain.exponentialRampToValueAtTime(0.001, time + 0.08);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(time);
+            osc.stop(time + 0.08);
+        } catch(e) {
+            console.warn("Sound error:", e);
+        }
+    }
+
+    function clearAllTimeouts() {
+        if (playTimeout) {
+            clearTimeout(playTimeout);
+            playTimeout = null;
+        }
+        activeTimeouts.forEach(t => clearTimeout(t));
+        activeTimeouts = [];
+    }
+
+    function renderDots() {
+        const container = document.getElementById('beat-indicator');
+        container.innerHTML = '';
+        currentRhythm.beats.forEach((_, idx) => {
+            const dot = document.createElement('div');
+            dot.className = 'dot';
+            dot.textContent = idx + 1;
+            container.appendChild(dot);
+        });
+    }
+
+    function resetGameState() {
+        if (isPlaying) {
+            clearAllTimeouts();
+            isPlaying = false;
+        }
+        scheduledTimes = [];
+        userTimes = [];
+    }
+
+    function startRhythmPlayback() {
+        initAudio();
+        
+        resetGameState();
+        
+        if (audioCtx.state === 'suspended') {
+            audioCtx.resume();
+        }
+        
+        // Небольшая задержка для iOS
+        setTimeout(() => {
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }, 100);
+
+        isPlaying = true;
+        
+        document.getElementById('accuracy').innerText = '0%';
+        document.getElementById('result-text').innerHTML = '---';
+        document.getElementById('msg').innerHTML = '';
+        
+        renderDots();
+
+        const startTime = audioCtx.currentTime + 0.5;
+        const beatDuration = 60 / currentRhythm.bpm;
+
+        currentRhythm.beats.forEach((beatPos, idx) => {
+            const time = startTime + (beatPos - 1) * beatDuration;
+            scheduledTimes.push(time);
+            
+            const delay = (time - audioCtx.currentTime) * 1000;
+            if (delay > 0 && delay < 10000) {
+                const timeoutId = setTimeout(() => {
+                    if (!isPlaying) return;
+                    if (audioCtx && audioCtx.currentTime) {
+                        playMetroSound(audioCtx.currentTime, false);
+                    }
+                    const dots = document.querySelectorAll('.dot');
+                    if (dots[idx]) {
+                        dots[idx].classList.add('active');
+                        setTimeout(() => dots[idx].classList.remove('active'), 150);
+                    }
+                }, delay);
+                activeTimeouts.push(timeoutId);
+            }
+        });
+
+        if (scheduledTimes.length > 0) {
+            const lastTime = scheduledTimes[scheduledTimes.length - 1];
+            const finishDelay = (lastTime - audioCtx.currentTime + 0.8) * 1000;
+            if (finishDelay > 0 && finishDelay < 30000) {
+                playTimeout = setTimeout(() => {
+                    if (isPlaying) {
+                        isPlaying = false;
+                        calculateAccuracy();
+                    }
+                }, Math.max(0, finishDelay));
+            }
+        }
+    }
+
+    function calculateAccuracy() {
+        if (scheduledTimes.length === 0 || userTimes.length === 0) {
+            document.getElementById('result-text').innerHTML = '❌ НЕТ УДАРОВ';
+            document.getElementById('accuracy').innerText = '0%';
+            return;
+        }
+
+        let totalScore = 0;
+
+        scheduledTimes.forEach(target => {
+            let bestDiff = 0.3;
+            for (let ut of userTimes) {
+                const diff = Math.abs(ut - target);
+                if (diff < bestDiff) bestDiff = diff;
+            }
+            
+            const diffMs = bestDiff * 1000;
+            if (diffMs < 30) {
+                totalScore += 100;
+            } else if (diffMs < 70) {
+                totalScore += 70;
+            } else if (diffMs < 150) {
+                totalScore += 40;
+            } else if (diffMs < 250) {
+                totalScore += 15;
+            }
+        });
+
+        const accuracy = scheduledTimes.length > 0 ? Math.round(totalScore / scheduledTimes.length) : 0;
+        document.getElementById('accuracy').innerText = accuracy + '%';
+        
+        let resultHtml = '';
+        if (accuracy >= 80) resultHtml = i18nNew[curLangNew].star;
+        else if (accuracy >= 50) resultHtml = i18nNew[curLangNew].check;
+        else resultHtml = i18nNew[curLangNew].cross;
+        
+        document.getElementById('result-text').innerHTML = resultHtml;
+        
+        const best = localStorage.getItem('drumBest') || 0;
+        if (accuracy > best) {
+            localStorage.setItem('drumBest', accuracy);
+        }
+    }
+
+    function handleTap() {
+        initAudio();
+        
+        if ("vibrate" in navigator) navigator.vibrate(10);
+        
+        const drum = document.getElementById('drum');
+        drum.classList.add('active');
+        setTimeout(() => drum.classList.remove('active'), 60);
+        
+        if (audioCtx && audioCtx.state === 'running') {
+            playMetroSound(audioCtx.currentTime, true);
+        }
+        
+        if (!isPlaying) return;
+        
+        const now = audioCtx.currentTime;
+        userTimes.push(now);
+        
+        // Ограничиваем массив, чтобы не разрастался
+        if (userTimes.length > scheduledTimes.length * 2) {
+            userTimes = userTimes.slice(-scheduledTimes.length);
+        }
+        
+        let bestDiff = 0.3;
+        for (let t of scheduledTimes) {
+            const diff = Math.abs(now - t);
+            if (diff < bestDiff) bestDiff = diff;
+        }
+        
+        const diffMs = bestDiff * 1000;
+        const msgDiv = document.getElementById('msg');
+        
+        if (diffMs < 30) {
+            msgDiv.innerHTML = i18nNew[curLangNew].perfect;
+            msgDiv.className = 'msg-area perfect';
+        } else if (diffMs < 150) {
+            msgDiv.innerHTML = i18nNew[curLangNew].hit;
+            msgDiv.className = 'msg-area hit';
+        } else {
+            msgDiv.innerHTML = i18nNew[curLangNew].miss;
+            msgDiv.className = 'msg-area miss';
+        }
+        
+        setTimeout(() => {
+            if (msgDiv.innerHTML === i18nNew[curLangNew].perfect || 
+                msgDiv.innerHTML === i18nNew[curLangNew].hit || 
+                msgDiv.innerHTML === i18nNew[curLangNew].miss) {
+                msgDiv.innerHTML = '';
+            }
+        }, 600);
+    }
+
+    // Заполнение селекта
+    const selectEl = document.getElementById('rhythm-select');
+    rhythms.forEach(r => {
+        const option = document.createElement('option');
+        option.value = r.id;
+        option.textContent = r.name;
+        selectEl.appendChild(option);
+    });
+    
+    selectEl.onchange = (e) => {
+        const id = parseInt(e.target.value);
+        currentRhythm = rhythms.find(r => r.id === id);
+        renderDots();
+        // Сбрасываем текущую игру
+        if (isPlaying) {
+            resetGameState();
+            isPlaying = false;
+            document.getElementById('msg').innerHTML = '';
+            document.getElementById('accuracy').innerText = '0%';
+            document.getElementById('result-text').innerHTML = '---';
+        }
+    };
+    
+    document.getElementById('play-btn').onclick = () => {
+        startRhythmPlayback();
+    };
+    
+    const drumElement = document.getElementById('drum');
+    drumElement.onpointerdown = (e) => {
+        e.preventDefault();
+        handleTap();
+    };
+    
+    window.onkeydown = (e) => {
+        if (e.code === 'Space') {
+            e.preventDefault();
+            handleTap();
+        }
+    };
+    
+    document.getElementById('lang-btn').onclick = () => {
+        curLangNew = curLangNew === 'ru' ? 'en' : 'ru';
+        const t = i18nNew[curLangNew];
+        document.getElementById('lbl-acc').innerText = t.acc;
+        document.getElementById('lbl-result').innerText = t.result;
+        document.getElementById('lbl-tap').innerText = t.tap;
+        document.getElementById('play-btn').innerHTML = t.play;
+    };
+    
+    // Активация звука при первом касании в тренажёре
+    const activateAudio = () => {
+        if (audioCtx && audioCtx.state === 'suspended') {
+            audioCtx.resume();
+        }
+    };
+    
+    document.getElementById('p3').addEventListener('touchstart', activateAudio, { once: true });
+    document.getElementById('p3').addEventListener('click', activateAudio, { once: true });
+    
+    renderDots();
+    initAudio();
+    
+    // Очистка при уходе со страницы тренажёра
+    const originalGoToPage = window.goToPage;
+    window.goToPage = function(id) {
+        if (id !== 'p3') {
+            resetGameState();
+            isPlaying = false;
+            if (audioCtx && audioCtx.state === 'running') {
+                // Не выключаем, просто сбрасываем состояние
+            }
+        }
+        originalGoToPage(id);
+    };
+</script>
+</body>
+</html>
