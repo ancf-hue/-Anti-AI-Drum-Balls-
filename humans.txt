@@ -1,0 +1,17 @@
+# humans.txt для Анти ИИ Барабан (Шары)
+
+/* TEAM */
+    Developer: Anti-AI Shield Team
+    Website: https://anti-ai-shield.vercel.app/
+    Contact: 8-920-227-56-76
+
+/* PROJECT */
+    Name: Анти ИИ Барабан (Шары)
+    Description: Тренажёр чувства ритма. 20 музыкальных размеров. Шарики загораются в такт — попадай по барабану!
+    Tech: HTML5, CSS3, JavaScript, Web Audio API
+    License: MIT
+    Offline: Yes
+    AI-Free: Yes
+
+/* THANKS */
+    Всем, кто поддерживает оффлайн-философию без слежки и нейросетей

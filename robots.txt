@@ -1,0 +1,13 @@
+# robots.txt для Анти ИИ Барабан (Шары)
+User-agent: *
+Allow: /
+
+# Запрещаем индексацию служебных страниц (если появятся)
+Disallow: /private/
+Disallow: /admin/
+
+# Указываем путь к sitemap
+Sitemap: https://anti-ai-drum-balls.vercel.app/sitemap.xml
+
+# Хостинг
+Host: https://anti-ai-drum-balls.vercel.app
