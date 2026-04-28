@@ -1,13 +1,20 @@
-# robots.txt для Анти ИИ Барабан (Шары)
+# Разрешаем всем ботам индексировать сайт
 User-agent: *
 Allow: /
 
-# Запрещаем индексацию служебных страниц (если появятся)
-Disallow: /private/
-Disallow: /admin/
+# Блокируем только служебные пути Vercel и Next.js (там нет видео)
+Disallow: /api/
+Disallow: /_next/static/
+Disallow: /_next/image
 
-# Указываем путь к sitemap
+# Явно разрешаем доступ к папкам с видео и картинками (убедитесь, что они не заблокированы)
+Allow: /videos/
+Allow: /images/
+Allow: /thumbnails/
+
+# Указываем Google на карту сайта (если есть)
 Sitemap: https://anti-ai-drum-balls.vercel.app/sitemap.xml
 
-# Хостинг
-Host: https://anti-ai-drum-balls.vercel.app
+# Дополнительная подсказка для видео-робота Google
+User-agent: Googlebot-Video
+Allow: /
